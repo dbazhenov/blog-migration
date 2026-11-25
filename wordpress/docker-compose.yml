@@ -1,0 +1,64 @@
+name: percona-blog-prototype
+
+services:
+  db:
+    image: mariadb:11
+    environment:
+      MARIADB_DATABASE: wordpress
+      MARIADB_USER: wordpress
+      MARIADB_PASSWORD: wordpress
+      MARIADB_ROOT_PASSWORD: root
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  wordpress:
+    image: wordpress:php8.3-apache
+    ports:
+      - "8088:80"
+    environment:
+      WORDPRESS_DB_HOST: db
+      WORDPRESS_DB_USER: wordpress
+      WORDPRESS_DB_PASSWORD: wordpress
+      WORDPRESS_DB_NAME: wordpress
+    volumes:
+      - wp:/var/www/html
+      - ../plugin/percona-blog-sync:/var/www/html/wp-content/plugins/percona-blog-sync
+      - ./theme/percona-look:/var/www/html/wp-content/themes/percona-look
+      - ./mu-plugins:/var/www/html/wp-content/mu-plugins
+    depends_on:
+      db:
+        condition: service_healthy
+
+  feed:
+    image: python:3.12-alpine
+    working_dir: /srv
+    command: python -m http.server 8000
+    ports:
+      - "8099:8000"
+    volumes:
+      - ../repository/tools/public:/srv:ro
+
+  cli:
+    image: wordpress:cli
+    profiles: ["tools"]
+    user: "33:33"
+    environment:
+      WORDPRESS_DB_HOST: db
+      WORDPRESS_DB_USER: wordpress
+      WORDPRESS_DB_PASSWORD: wordpress
+      WORDPRESS_DB_NAME: wordpress
+    volumes:
+      - wp:/var/www/html
+      - ../plugin/percona-blog-sync:/var/www/html/wp-content/plugins/percona-blog-sync
+      - ./theme/percona-look:/var/www/html/wp-content/themes/percona-look
+      - ./mu-plugins:/var/www/html/wp-content/mu-plugins
+      - ./scripts/wp-import-check.php:/tmp/wp-import-check.php:ro
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  wp:

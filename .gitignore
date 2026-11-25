@@ -1,0 +1,4 @@
+.DS_Store
+wordpress/deploy/server.env
+repository/
+agent-test/

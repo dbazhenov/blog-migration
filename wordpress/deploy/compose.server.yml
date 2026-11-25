@@ -1,0 +1,50 @@
+# Reached only through Caddy on the shared "web" network. No public ports.
+services:
+  db:
+    env_file:
+      - deploy/server.env
+    environment:
+      MARIADB_PASSWORD: ${MARIADB_PASSWORD}
+      MARIADB_ROOT_PASSWORD: ${MARIADB_ROOT_PASSWORD}
+    restart: unless-stopped
+
+  wordpress:
+    ports: !reset []
+    env_file:
+      - deploy/server.env
+    environment:
+      WORDPRESS_DB_PASSWORD: ${MARIADB_PASSWORD}
+      WORDPRESS_CONFIG_EXTRA: "require '/var/www/html/wp-config-extra.php';"
+      PERCONA_SITE_PREFIX: blog-prototype
+      PERCONA_PUBLIC_URL: https://apps.percona.community/blog-prototype
+      PERCONA_ASSET_BASE: https://apps.percona.community/blog-prototype-feed
+    volumes:
+      - ./deploy/wp-config-extra.php:/var/www/html/wp-config-extra.php:ro
+    restart: unless-stopped
+    networks:
+      default: {}
+      web:
+        aliases: [new-wordpress]
+
+  feed:
+    ports: !reset []
+    restart: unless-stopped
+    networks:
+      default: {}
+      web:
+        aliases: [new-wordpress-feed]
+
+  cli:
+    env_file:
+      - deploy/server.env
+    environment:
+      WORDPRESS_DB_PASSWORD: ${MARIADB_PASSWORD}
+      PERCONA_SITE_PREFIX: blog-prototype
+      PERCONA_PUBLIC_URL: https://apps.percona.community/blog-prototype
+      PERCONA_ASSET_BASE: https://apps.percona.community/blog-prototype-feed
+    volumes:
+      - ./deploy/wp-config-extra.php:/var/www/html/wp-config-extra.php:ro
+
+networks:
+  web:
+    external: true
