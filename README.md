@@ -2,7 +2,7 @@
 
 [repository](repository/) is its own git repository, laid out the way `percona/blog` will be: `posts`, `authors`, and `tools` at the top. Clone it into that folder; it is not stored in this backup.
 
-WordPress and the plugin live in this folder and are published on EC2. An agent on a new machine should read [AGENTS.md](AGENTS.md) first.
+WordPress and the plugin live in this private repo, [dbazhenov/blog-migration](https://github.com/dbazhenov/blog-migration). An agent on a new machine should read [AGENTS.md](AGENTS.md) first.
 
 | Folder | What it is |
 | --- | --- |

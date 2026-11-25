@@ -9,8 +9,8 @@ Read this file first on a new machine. `repository/AGENTS.md` is a different doc
 | Path | What it is | Where it is saved |
 | --- | --- | --- |
 | `repository/` | Posts, author pages, and Hugo (`tools/`). This is what will become `percona/blog`. | Its own git repo, `git@github.com:dbazhenov/percona-test-blog-repo.git`. Not committed into this backup. |
-| `wordpress/` | Docker prototype: theme `percona-look`, mu-plugins, deploy scripts. | This private backup. |
-| `plugin/percona-blog-sync/` | WordPress plugin. The container mounts this folder. There is no second copy under `wordpress/`. | This private backup. |
+| `wordpress/` | Docker prototype: theme `percona-look`, mu-plugins, deploy scripts. | This private repo, `git@github.com:dbazhenov/blog-migration.git`. |
+| `plugin/percona-blog-sync/` | WordPress plugin. The container mounts this folder. There is no second copy under `wordpress/`. | This private repo. |
 
 `agent-test/` is a local scratch copy of the posts repo used to try agent instructions. It is not part of the backup.
 
@@ -18,7 +18,12 @@ Do not change percona.com. The public prototype is a separate site.
 
 ## New laptop
 
-1. Clone this backup and `cd` into it.
+1. Clone this private repo and `cd` into it:
+
+```bash
+git clone git@github.com:dbazhenov/blog-migration.git
+cd blog-migration
+```
 2. Clone the posts repo into the empty `repository/` slot:
 
 ```bash
